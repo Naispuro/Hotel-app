@@ -1,0 +1,357 @@
+QUE HACE CADA ARCHIVO
+Server.js:  
+¿Qué hace este archivo? 
+Es el punto de entrada del backend. Aquí se crea el servidor, se conecta la base de datos, se definen las rutas y se pone a escuchar peticiones.
+
+¿Qué es express.json()? 
+Un "traductor" que convierte los datos que llegan en formato JSON (por ejemplo, cuando el frontend envía una reserva) a un objeto JavaScript para que el código pueda usarlos fácilmente.
+
+¿Qué son app.use('/api/...', ruta)? 
+Agrupan todas las rutas relacionadas bajo un prefijo común. Por ejemplo, si en roomsRoute.js tienes una ruta /getallrooms, la URL completa será http://localhost:5000/api/rooms/getallrooms.
+
+¿Dónde se define el puerto? 
+Si no hay variable de entorno, usa el 5000. El frontend (que corre en el puerto 3000) usará un "proxy" para redirigir sus peticiones a este puerto.
+
+db.js
+¿Por qué usamos dns.setServers()? 
+En algunas versiones de Node.js (especialmente en Windows), el resolvedor de DNS por defecto falla al intentar conectar con MongoDB Atlas. Forzar los servidores de Google (8.8.8.8) y Cloudflare (1.1.1.1) soluciona ese problema.
+
+¿Qué es Mongoose? 
+Es una librería que facilita el trabajo con MongoDB: nos permite definir "modelos" (esquemas) y hacer operaciones como buscar, guardar, actualizar o eliminar datos de forma más sencilla.
+
+¿La URL de conexión contiene la contraseña en texto plano? Sí, para este proyecto de demostración lo dejamos así. En un proyecto real se debe usar variables de entorno (.env) para no exponer credenciales.
+
+¿Qué son los eventos error y connected? Son escuchas que nos permiten reaccionar si la conexión falla o se establece correctamente. Son útiles para saber en todo momento el estado de la base de datos.
+
+room.js
+¿Qué es un esquema (Schema)? 
+Es como un "molde" que define qué campos tendrá cada documento (cada habitación) en la colección de MongoDB. Asegura que los datos tengan la estructura esperada.
+
+¿Por qué imageurls y currentbookings son arrays vacíos? 
+Porque una habitación puede tener varias imágenes (array de strings) y varias reservas asociadas. Al crearla, esos arrays empiezan vacíos.
+
+¿Qué hacen los timestamps? 
+Automáticamente Mongo crea dos campos: createdAt (cuándo se creó la habitación) y updatedAt (cuándo se modificó por última vez). Útil para auditoría.
+
+¿Por qué phonenumber es Number y no String? 
+Es un pequeño detalle; en este proyecto se usó Number, pero si un número comienza con 0 (ej: "04141234567"), el cero se pierde. Para producción sería mejor String. Pero para la demo funciona.
+
+Relación con el panel admin.
+Cuando el administrador agrega una habitación desde el frontend, los datos se envían al backend y este modelo valida que los campos obligatorios estén presentes antes de guardar en MongoDB.
+
+bookingModel.js
+¿Qué guarda este modelo? 
+Cada reserva contiene toda la información necesaria: qué habitación, quién la reservó, fechas, precio total y estado.
+
+¿Por qué repetimos el roomName si ya tenemos roomId? 
+Para no tener que hacer otra consulta a la base de datos cada vez que mostramos una reserva. Es una práctica común para optimizar rendimiento (aunque ocupa más espacio).
+
+¿Qué significa index: true en userId? 
+Le dice a MongoDB que cree un índice en ese campo, haciendo las búsquedas por usuario mucho más rápidas (por ejemplo, cuando el usuario ve "Mis reservas").
+
+¿Para qué sirve status? 
+Permite cancelar reservas sin borrarlas. Una reserva cancelada ya no bloquea la disponibilidad de la habitación.
+
+userModel.js
+¿Qué guarda este modelo? 
+Cada usuario tiene nombre, email, contraseña, un rol (admin o no) y la fecha de registro.
+
+¿Qué significa unique: true en el email? 
+Es una restricción de la base de datos: no pueden existir dos documentos con el mismo email. Así evitamos cuentas duplicadas.
+
+¿Por qué isAdmin tiene default: false? 
+Por seguridad, solo se otorga rol de administrador de forma manual (editando la base de datos o mediante un registro especial).
+
+¿Dónde se compara realmente la contraseña si este método no sirve? 
+En routes/userRoute.js, dentro de la ruta de login, se hace una comparación directa: if (user.password !== password). Esto es temporal; en una versión final se usaría bcrypt.compare().
+
+roomsRoute.js
+¿Por qué hay un try-catch para cargar el modelo? 
+Porque el nombre del archivo puede ser roomModel.js o room.js. Así el código funciona sin importar cómo se llame.
+
+¿Qué hacen las rutas?
+
+GET /getallrooms → Lista todas las habitaciones (se usa en la pantalla principal).
+
+GET /getroombyid/:roomid → Obtiene una habitación específica (para la pantalla de reserva).
+
+POST /addroom → Crea una nueva habitación (desde el panel de admin).
+
+PUT /updateroom/:id → Edita una habitación existente.
+
+DELETE /deleteroom/:id → Elimina una habitación.
+
+¿Por qué algunas rutas deberían estar protegidas? 
+En un sistema real, la creación, edición y eliminación deberían requerir autenticación y rol de administrador. En esta demo no se implementó para simplificar, pero se puede agregar fácilmente con el middleware protect y adminOnly.
+
+¿Qué es runValidators: true en el update? 
+Hace que Mongoose valide los datos contra el esquema (por ejemplo, que el name sea obligatorio) antes de actualizar.
+
+userRoute.js
+¿Qué es JWT y para qué sirve? 
+JSON Web Token es un "carnet de identidad" digital. Cuando el usuario inicia sesión, el servidor le da un token. El frontend guarda ese token y lo envía en cada petición posterior (en los headers) para demostrar que el usuario está autenticado.
+
+¿Por qué normalizamos el email a minúsculas? 
+Para que Usuario@mail.com y usuario@mail.com sean considerados el mismo email, evitando duplicados accidentales.
+
+¿Por qué la contraseña se guarda en texto plano? 
+En esta versión de demostración se omitió la encriptación para simplificar y evitar problemas técnicos (el error next is not a function que tuvimos). En un proyecto real se usaría bcrypt para hashear las contraseñas.
+
+¿Qué contiene el token JWT? 
+Contiene el id del usuario y su rol (isAdmin). Estos datos se pueden extraer en el backend para saber quién está haciendo la petición.
+
+¿Dónde se guarda el token en el frontend? 
+En AuthContext.js, cuando el usuario inicia sesión, se guarda en localStorage y también se añade a los headers de axios para que todas las peticiones lo incluyan automáticamente.
+
+bookingsRoute.js
+¿Qué hace el middleware protect?
+Antes de ejecutar cualquier ruta, protect verifica que el token JWT enviado en los headers sea válido. Si lo es, añade req.user con los datos del usuario (id y rol). Si no, devuelve error 401 (no autorizado).
+
+¿Cómo se evita la doble reserva? 
+La consulta existingBooking busca en la base de datos si ya existe una reserva confirmada (no cancelada) que tenga fechas que se superpongan con las nuevas. Las condiciones $or cubren todos los casos de solapamiento parcial o total. Si existe, se rechaza la reserva.
+
+¿Por qué el usuario solo puede cancelar (no reactivar)? 
+Es una decisión de negocio: un cliente normal no debería poder reactivar una reserva cancelada (eso lo hace el administrador). Por eso se restringe el estado a 'cancelada'.
+
+¿Cómo se distingue entre usuario normal y admin? 
+En el token JWT se guarda el campo isAdmin. El middleware protect lo extrae y lo deja en req.user.isAdmin. Luego en la ruta se compara.
+
+¿Qué pasa si un usuario intenta cancelar una reserva de otro? 
+El backend compara booking.userId con req.user.id. Si no coinciden y además no es admin, devuelve error 403 (prohibido).
+
+authMiddleware.js
+Qué es un middleware? 
+Es una función que se ejecuta en medio de la petición, antes de llegar a la ruta final. Puede modificar la petición o detenerla si algo está mal (como falta de autenticación).
+
+¿Cómo funciona protect?
+Revisa si el header Authorization existe y empieza con "Bearer".
+Extrae el token (la parte después de "Bearer ").
+Verifica que el token sea válido usando la misma clave secreta (JWT_SECRET) con la que se firmó en el login/registro.
+Si es válido, decoded contiene los datos que guardamos al crear el token: { id, isAdmin }. Estos se asignan a req.user.
+Llama a next() para que la petición continúe a la ruta solicitada.
+Si el token es inválido o no hay token, responde con error 401 (no autorizado) y no llama a next(), por lo que la ruta protegida no se ejecuta.
+¿Para qué sirve adminOnly? 
+Es un segundo filtro: después de que protect haya identificado al usuario, adminOnly comprueba si ese usuario tiene el rol de administrador (isAdmin === true). Si no, responde con error 403 (prohibido). Se usa en rutas que solo el administrador debe poder acceder (por ejemplo, obtener todas las reservas o editar habitaciones).
+
+AuthContext.js
+¿Qué es Context API? 
+Es una herramienta de React para compartir datos globalmente sin tener que pasar props manualmente por cada nivel de componentes. Aquí se usa para que cualquier componente pueda acceder al usuario, funciones de login/register/logout y estado de carga.
+
+¿Qué guarda localStorage? 
+localStorage es un almacenamiento persistente del navegador. Guardamos el token JWT y los datos del usuario (id, nombre, email, isAdmin) para que al recargar la página o cerrar y volver a abrir el navegador, la sesión no se pierda.
+
+¿Por qué se configura el header de axios globalmente? 
+Para no tener que añadir manualmente el token en cada petición. Con axios.defaults.headers.common['Authorization'] = 'Bearer ...', todas las peticiones que haga axios llevarán automáticamente el token en el header. Cuando el usuario cierra sesión, se elimina ese header.
+
+¿Para qué sirve loading? 
+Indica si el proceso de verificar si había sesión guardada ya terminó. Mientras loading es true, podemos mostrar un spinner o pantalla de carga. Una vez que termina (loading: false), mostramos la aplicación normal. Esto evita que se muestre la pantalla de login por un instante aunque el usuario ya estuviera autenticado.
+
+¿Dónde se usa este context? 
+En index.js, envolvemos <App /> con <AuthProvider>. Luego, cualquier componente que necesite autenticación puede llamar a const { user, login, register, logout } = useAuth();.
+
+¿Qué pasa si el token expira? 
+El backend responderá con error 401. En ese caso, convendría hacer logout automático o redirigir al login. En este proyecto no se implementó, pero se podría agregar en el interceptor de axios.
+
+Navbar.js
+¿Qué hace useAuth()? 
+Es un hook personalizado que devuelve el objeto value del context: { user, loading, login, register, logout }. Así podemos saber si hay un usuario logueado y las funciones para autenticarse.
+
+¿Qué es useNavigate()? 
+Es un hook de React Router v6 que permite cambiar de ruta programáticamente. Lo usamos para redirigir al login después de cerrar sesión.
+
+¿Por qué hay dos formas de navegar? 
+<Link> se usa para enlaces que el usuario hace clic (navegación declarativa). navigate() se usa para redirigir después de una acción (como logout).
+
+Condicional user.isAdmin && ...: 
+Si el usuario tiene la propiedad isAdmin en true, se renderiza el enlace al panel de administración. En caso contrario, no se muestra.
+
+Estilo btn btn-link: 
+Hace que el botón "Cerrar sesión" se vea como un enlace (sin bordes ni fondo) pero manteniendo la funcionalidad de botón.
+
+Room.js
+¿Qué hace este componente? 
+Recibe un objeto room con todos los datos de una habitación (nombre, imágenes, precio, etc.) y lo pinta en una tarjeta con una imagen, información resumida y un botón para abrir un modal con más detalles.
+
+¿Qué es useState(false)? 
+Crea una variable show (inicialmente false) y una función setShow para cambiarla. Cuando show es true, el modal se muestra; cuando es false, se oculta.
+
+¿Por qué el modal está dentro del mismo componente? 
+Cada habitación tiene su propio modal independiente. Así, al hacer clic en "View Details" de una habitación, solo se abre el modal de esa habitación.
+
+¿Cómo se usan las imágenes? 
+room.imageurls es un array. En este componente solo mostramos la primera imagen (imageurls[0]). En versiones más avanzadas (como Homescreen con carrusel) se muestran todas.
+
+¿Qué pasaría si no hubiera imágenes? 
+Habría que mostrar una imagen por defecto. En este código no se maneja, pero sería recomendable usar algo como src={room.imageurls?.[0] || "url_por_defecto"}.
+
+¿Para qué sirven las clases row, col-md-4, col-md-7? 
+Son del sistema de grillas de Bootstrap. Así la imagen ocupa 4/12 del ancho y la información 7/12 (dejando 1/12 de margen).
+
+Botón "Reservar": 
+actualmente solo cierra el modal (onClick={handleClose}). En la versión completa de Homescreen, ese botón se reemplazó por un enlace a Bookingscreen (usando useNavigate y pasando el room._id). Pero en este componente simple no está implementado; es funcionalidad que se añadió después directamente en Homescreen.js.
+
+Homescreen.js
+¿Qué hace Homescreen? 
+Es la página principal que se ve al entrar a la aplicación. Se conecta al backend, obtiene todas las habitaciones y las muestra en un grid. Cada habitación está envuelta en un componente RoomCard.
+
+¿Qué es useEffect? 
+Un hook que ejecuta código después de que el componente se renderiza. Con [] como segundo argumento, el código dentro se ejecuta solo una vez, al cargar la página. Allí se hace la petición axios.get para obtener las habitaciones.
+
+¿Qué es el estado loading? 
+Mientras se obtienen los datos, loading es true y se muestra un spinner. Cuando los datos llegan, loading pasa a false y se muestra el grid. Esto mejora la experiencia del usuario.
+
+¿Por qué RoomCard está dentro del mismo archivo? 
+Es una práctica común agrupar componentes pequeños que solo se usan en ese contexto. Si RoomCard se usara en otros lugares, lo moveríamos a su propio archivo.
+
+¿Qué es el carrusel? 
+El modal tiene un carrusel que permite navegar por todas las imágenes de la habitación. Además, debajo hay miniaturas para ir directamente a una imagen. Esto se logra con el estado currentImageIndex y las funciones nextImage, prevImage.
+
+¿Cómo funciona la navegación a la reserva? 
+Cuando el usuario hace clic en "Reservar ahora", se ejecuta goToBooking(), que usa navigate('/book/${room._id}'). Esto cambia la URL a algo como http://localhost:3000/book/6a16ad4e92f5aaa0fd020397 y React Router carga el componente Bookingscreen con ese ID.
+
+¿Para qué sirve e.stopPropagation()? 
+La tarjeta tiene onClick={handleShow} para que al hacer clic en cualquier parte se abra el modal. Pero si hacemos clic en el botón "Ver detalles", no queremos que también se dispare el onClick de la tarjeta (para evitar abrir el modal dos veces). stopPropagation() evita que el evento suba al elemento padre.
+
+Bookingscreen.js
+¿Qué hace Bookingscreen? 
+Es la pantalla donde el usuario completa los datos para reservar una habitación específica. Recibe el ID de la habitación desde la URL (gracias a useParams), carga los datos de esa habitación y muestra un formulario para elegir fechas e ingresar datos personales. Al confirmar, envía la reserva al backend y redirige a "Mis reservas".
+
+¿Cómo se obtiene el ID de la habitación? 
+useParams() es un hook de React Router que devuelve un objeto con los parámetros de la URL. Si la ruta es /book/:roomid, entonces roomid será el valor dinámico.
+
+¿Para qué sirve el segundo useEffect? 
+Cada vez que el usuario cambia la fecha de entrada o salida, se recalcula el número de noches y el precio total. Esto ocurre en tiempo real, sin necesidad de recargar la página.
+
+¿Por qué se precargan userName y userEmail? 
+Si el usuario ya inició sesión, el contexto useAuth nos da su nombre y email. Así no tiene que volver a escribirlos. El teléfono no se guarda en el contexto, por eso el campo está vacío inicialmente.
+
+¿Qué sucede si el usuario no está autenticado? 
+Hay una validación if (!user) alert(...). Además, la ruta POST /api/bookings/create en el backend está protegida por el middleware protect, así que aunque alguien intentara llamar a la API sin token, recibiría un error 401.
+
+¿Por qué se usa new Date(startDate).toISOString()? 
+El input type="date" devuelve un string en formato YYYY-MM-DD. Lo convertimos a un objeto Date y luego a una cadena ISO (incluye hora y zona horaria) para que el backend lo interprete correctamente.
+
+¿Qué pasa si las fechas ya están ocupadas? 
+El backend valida disponibilidad y devuelve un mensaje de error. El frontend lo captura y lo muestra en un alert (línea const errorMsg = err.response?.data?.message...). Así el usuario sabe por qué no puede reservar.
+
+¿Para qué sirve submitting? 
+Mientras se envía la reserva, el botón se deshabilita y cambia el texto a "Procesando...". Esto evita que el usuario haga clic múltiples veces y envíe varias solicitudes al mismo tiempo.
+
+MyBookingsScreen.js
+¿Qué hace MyBookingsScreen? 
+Es la pantalla donde el usuario puede ver todas las reservas que ha hecho. Cada reserva muestra fechas, noches, total pagado y estado (confirmada o cancelada). Si la reserva está confirmada, aparece un botón para cancelarla.
+
+¿Cómo obtiene las reservas? 
+Al montar el componente, se ejecuta fetchMyBookings, que hace una petición GET al endpoint /api/bookings/mybookings. Este endpoint está protegido por el middleware protect en el backend, por lo que necesita que el token JWT sea enviado. El contexto AuthContext ya se encarga de añadir el token automáticamente a todas las peticiones de axios.
+
+¿Por qué se usa useEffect con dependencia [user]? 
+Para que cuando el usuario cierre sesión y se ponga user = null, no se intente cargar reservas. También si el usuario cambia (por ejemplo, después de registrarse), se refresca la lista.
+
+¿Qué pasa al cancelar una reserva? 
+La función cancelBooking envía una petición PUT al backend (/api/bookings/update/${bookingId}) con { status: 'cancelada' }. El backend verifica que el usuario sea el dueño o un administrador, y cambia el estado. Luego, se vuelve a llamar a fetchMyBookings para actualizar la lista mostrando la reserva como cancelada.
+
+¿Los administradores también ven esta pantalla? 
+Sí, pero un administrador puede cancelar cualquier reserva desde el panel de administración (AdminScreen). En MyBookingsScreen, solo ve sus propias reservas, porque el backend filtra por userId.
+
+¿Qué significa toLocaleDateString()? 
+Convierte la fecha (guardada en formato ISO) a una representación legible según la configuración regional del navegador (ej: "15/6/2026").
+
+¿Por qué booking.status !== 'cancelada'? 
+Para evitar mostrar el botón "Cancelar reserva" en reservas que ya están canceladas (no tendría sentido volver a cancelarlas).
+
+AdminScreen.js
+¿Qué hace AdminScreen? 
+Es el panel de control al que solo accede el administrador (con contraseña admin123 en esta demo). Tiene dos pestañas:
+
+Reservas: muestra todas las reservas del sistema (de todos los usuarios) y permite cancelar cualquier reserva.
+
+Habitaciones: permite ver, crear, editar y eliminar habitaciones. Incluye un formulario para ingresar todos los datos de una habitación, incluyendo URLs de imágenes (separadas por comas).
+
+¿Por qué se usa prompt para la contraseña? 
+Es una forma muy simple de proteger el acceso mientras no tenemos un sistema de autenticación completo con roles. En una versión real, este panel se protegería con el middleware adminOnly y se mostraría solo a usuarios con isAdmin: true.
+
+¿Cómo se gestionan las imágenes? 
+En el formulario, el campo "URLs imágenes" acepta un texto separado por comas (ej: url1.jpg, url2.jpg, url3.jpg). Al enviar, se convierte a un array y se guarda así en la base de datos. En la tarjeta de cada habitación se muestra solo la primera imagen.
+
+¿Qué pasa si se elimina una habitación que tiene reservas? 
+El backend permite eliminarla sin restricciones (esto podría mejorarse). En una demo se asume que el administrador es cuidadoso. Se podría agregar lógica que impida eliminar habitaciones con reservas futuras.
+
+¿Los administradores también pueden cancelar reservas? 
+Sí, en la pestaña "Reservas" cada reserva tiene un botón "Cancelar reserva" (si no está cancelada). Esto es útil si un huésped cancela o si el hotel necesita liberar la habitación.
+
+¿Por qué hay dos useEffect? 
+El primero pide la contraseña y autoriza; el segundo, cuando authorized cambia a true, carga los datos. De esta forma, si la contraseña es incorrecta, no se hace ninguna petición al backend.
+
+¿Cómo se maneja la edición de habitaciones? 
+Al hacer clic en "Editar", los datos de esa habitación se cargan en el formulario y el botón de envío cambia a "Actualizar". Se usa editingRoom para saber si estamos creando o editando.
+
+LoginScreen.js
+¿Qué hace LoginScreen? 
+Es la pantalla donde los usuarios introducen su email y contraseña para acceder al sistema. Al enviar el formulario, se comunica con el backend (a través del contexto AuthContext) y si las credenciales son correctas, se almacena el token y los datos del usuario, y luego redirige a la página principal (/home).
+
+¿Por qué usamos useAuth()? 
+Este hook nos da acceso a la función login, que ya está implementada en AuthContext.js. Esa función se encarga de hacer la petición POST al backend, guardar el token en localStorage y configurar las cabeceras de axios. Así centralizamos la lógica de autenticación.
+
+¿Qué pasa si el usuario es administrador?
+El backend devuelve isAdmin: true en los datos del usuario. El contexto lo guarda y luego el Navbar muestra el enlace al panel de administración. No hay lógica especial en esta pantalla.
+
+¿Por qué el email y la contraseña se guardan en estados locales? 
+Usamos useState para ir actualizando los valores mientras el usuario escribe (controlado). Así podemos acceder a ellos al enviar el formulario.
+
+¿Qué significa err.response?.data?.message? 
+Es una forma segura de acceder al mensaje de error que el backend envía en caso de credenciales incorrectas. Si no existe, usamos un mensaje genérico. Esto permite mostrar mensajes específicos como "Credenciales incorrectas".
+
+¿Para qué sirve e.preventDefault()? 
+Para evitar que el navegador recargue la página al enviar el formulario, lo cual es el comportamiento por defecto. Queremos manejar el envío con JavaScript (React).
+
+¿Qué ocurre después de un login exitoso? 
+navigate('/home') cambia la URL a /home, lo que hace que React Router renderice el componente Homescreen. El navbar también se actualizará porque el contexto user ahora contiene los datos del usuario autenticado.
+
+RegisterScreen.js
+¿Qué hace RegisterScreen? 
+Es la pantalla donde los nuevos usuarios crean una cuenta. Al enviar el formulario, se comunica con el backend (a través del contexto AuthContext) y si el registro es exitoso, el usuario queda automáticamente autenticado (recibe un token) y es redirigido a la página principal (/home).
+
+¿Por qué no hay campo "Rol"? 
+En esta demo, todos los usuarios se registran como clientes normales (isAdmin: false). El rol de administrador se asigna manualmente desde la base de datos (MongoDB Compass) editando el campo isAdmin a true. Así evitamos que cualquiera pueda hacerse administrador.
+
+¿Qué validaciones hace el backend? 
+El backend verifica que el email no esté ya registrado. Si lo está, devuelve un error que se captura en catch y se muestra en el formulario.
+
+¿Por qué register ya redirige y guarda el token? 
+La función register del contexto (AuthContext.js) se encarga de:
+
+Enviar la petición POST /api/users/register.
+Guardar el token en localStorage.
+Guardar los datos del usuario en localStorage y en el estado global.
+Configurar el header Authorization de axios para futuras peticiones.
+¿Qué ocurre después de un registro exitoso? 
+navigate('/home') cambia la URL a /home, lo que hace que React Router renderice el componente Homescreen. El navbar ahora mostrará el nombre del usuario y las opciones de usuario autenticado (Mis reservas, Cerrar sesión).
+
+¿Qué pasa si el usuario cierra sesión después de registrarse? 
+El token y los datos se borran del localStorage y el estado global, volviendo a mostrar las opciones de login/registro en el navbar.
+
+¿Cómo se maneja la contraseña? 
+En esta demo la contraseña se guarda en texto plano en la base de datos. En un proyecto real se usaría bcrypt para hashearla antes de guardarla. Por simplicidad y para evitar los errores next is not a function, se optó por texto plano en esta versión.
+
+app.css
+¿Qué hace este CSS? 
+Define todos los estilos visuales del proyecto: desde el layout de la página principal (grid de tarjetas), el diseño de cada tarjeta de habitación, los modales, el carrusel de imágenes, y la adaptación a diferentes tamaños de pantalla (responsive).
+
+¿Por qué hay estilos de .App, .App-logo, etc.? 
+Son los estilos que vienen por defecto con create-react-app. No son esenciales para el funcionamiento de tu sistema de hotel, pero no interfieren. Puedes conservarlos o eliminarlos.
+
+¿Cómo funciona el grid responsivo? 
+display: grid con grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)) hace que las tarjetas ocupen al menos 320px cada una y se ajusten automáticamente al ancho de la pantalla. Si hay espacio, entran más columnas; si no, se apilan verticalmente.
+
+¿Qué es object-fit: cover? 
+Hace que la imagen cubra completamente el contenedor sin deformarse. Si la imagen tiene proporciones distintas, se recorta para ajustarse.
+
+¿Qué logran las transiciones (transition)? 
+Suavizan los cambios de propiedades (como transform, box-shadow, opacity) para que las animaciones no sean bruscas.
+
+¿Para qué sirven los media queries?
+Permiten adaptar los estilos según el ancho de la pantalla (móvil, tablet, escritorio). Así la página se ve bien en cualquier dispositivo.
+
+¿Qué son las pseudo-clases :hover? 
+Aplican estilos cuando el mouse está sobre el elemento. Mejoran la experiencia visual dando retroalimentación al usuario.
+

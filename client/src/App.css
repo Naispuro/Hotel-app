@@ -1,0 +1,326 @@
+.App {
+  text-align: center;
+}
+
+.App-logo {
+  height: 40vmin;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .App-logo {
+    animation: App-logo-spin infinite 20s linear;
+  }
+}
+
+.App-header {
+  background-color: #282c34;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(10px + 2vmin);
+  color: white;
+}
+
+.App-link {
+  color: #61dafb;
+}
+
+@keyframes App-logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================ */
+/* ESTILOS DE HOMESCREEN Y TARJETAS */
+/* ============================================ */
+
+.rooms-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.rooms-title {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.rooms-subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 40px;
+    font-size: 1.1rem;
+}
+
+.rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.room-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+}
+
+.room-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+.image-container {
+    overflow: hidden;
+    position: relative;
+}
+
+.room-image {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.room-card:hover .room-image {
+    transform: scale(1.05);
+}
+
+.room-body {
+    padding: 20px;
+}
+
+.room-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #1a1a1a;
+}
+
+.room-type {
+    display: inline-block;
+    background: #e8f0fe;
+    color: #1a73e8;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-bottom: 15px;
+}
+
+.room-details {
+    margin: 15px 0;
+}
+
+.room-detail {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.9rem;
+}
+
+.room-detail-label {
+    color: #666;
+    font-weight: 500;
+}
+
+.room-detail-value {
+    color: #333;
+    font-weight: 600;
+}
+
+.room-price {
+    margin: 15px 0;
+    text-align: center;
+}
+
+.price-amount {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1a73e8;
+}
+
+.price-period {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.room-button {
+    width: 100%;
+    padding: 12px;
+    background: #1a73e8;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    margin-top: 10px;
+}
+
+.room-button:hover {
+    background: #0d5bbd;
+}
+
+/* ============================================ */
+/* ESTILOS DEL CARRUSEL (MODAL) */
+/* ============================================ */
+
+.modal-carousel {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.modal-carousel img {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.carousel-control {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 18px;
+    border-radius: 50%;
+    transition: background 0.3s;
+}
+
+.carousel-control:hover {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.carousel-prev {
+    left: 10px;
+}
+
+.carousel-next {
+    right: 10px;
+}
+
+.image-counter {
+    text-align: center;
+    margin-top: 10px;
+    color: #666;
+    font-size: 14px;
+}
+
+.modal-images {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    margin-top: 15px;
+    padding-bottom: 10px;
+}
+
+.modal-images img {
+    width: 80px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.modal-images img:hover {
+    transform: scale(1.05);
+}
+
+.modal-images img.active {
+    opacity: 1;
+    border: 2px solid #1a73e8;
+}
+
+/* ============================================ */
+/* NUEVO: ESTILOS PARA EL WIDGET DE FRASES */
+/* ============================================ */
+
+.quote-widget {
+    max-width: 700px;
+    margin: 0 auto 30px auto;
+    padding: 20px 25px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    text-align: center;
+}
+
+.quote-widget .blockquote {
+    margin-bottom: 0;
+}
+
+.quote-widget .blockquote p {
+    font-size: 1.1rem;
+    font-style: italic;
+    color: #333;
+    margin-bottom: 6px;
+}
+
+.quote-widget .blockquote-footer {
+    font-size: 0.9rem;
+}
+
+/* ============================================ */
+/* MEDIA QUERIES (RESPONSIVE) */
+/* ============================================ */
+
+@media (max-width: 768px) {
+    .modal-carousel img {
+        height: 200px;
+    }
+    .modal-images img {
+        width: 60px;
+        height: 45px;
+    }
+    .carousel-control {
+        padding: 5px 10px;
+        font-size: 14px;
+    }
+    
+    .rooms-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    .rooms-title {
+        font-size: 1.75rem;
+    }
+    .room-image {
+        height: 200px;
+    }
+
+    .quote-widget {
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    .quote-widget .blockquote p {
+        font-size: 1rem;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .rooms-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
